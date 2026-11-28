@@ -777,16 +777,23 @@
       box-shadow: 0 0 14px rgba(245, 158, 11, 0.3);
     }
 
+    .sub-play-controls {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
     .sub-play-btn {
       flex-shrink: 0;
       width: 30px;
       height: 30px;
-      margin-top: 5px;
       border-radius: 50%;
       border: 1px solid rgba(139, 92, 246, 0.45);
       background: rgba(139, 92, 246, 0.16);
       color: var(--accent-light);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -794,36 +801,35 @@
       transition: var(--transition);
     }
 
-    .sub-play-btn:hover,
-    .sub-sentence-row:hover .sub-play-btn {
+    .sub-play-btn.normal-btn:hover {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      transform: scale(1.06);
+      transform: scale(1.08);
     }
 
-    .sub-play-btn.is-slow {
-      border-color: rgba(245, 158, 11, 0.5);
-      background: rgba(245, 158, 11, 0.15);
+    .sub-play-btn.slow-btn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
       color: #fbbf24;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
 
-    .sub-play-btn.is-slow:hover,
-    .sub-sentence-row:hover .sub-play-btn.is-slow {
+    .sub-play-btn.slow-btn:hover {
       background: var(--amber);
       border-color: var(--amber);
       color: #0a0b10;
+      transform: scale(1.08);
     }
 
-    .sub-sentence-row.sub-playing .sub-play-btn {
+    .sub-sentence-row.sub-playing .sub-play-btn.normal-btn {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
       animation: subPulse 1.1s infinite ease-in-out;
     }
 
-    .sub-sentence-row.sub-playing-slow .sub-play-btn {
+    .sub-sentence-row.sub-playing-slow .sub-play-btn.slow-btn {
       background: var(--amber);
       border-color: var(--amber);
       color: #0a0b10;
@@ -1383,9 +1389,6 @@
         </button>
         <button id="toggle-romaji-btn" class="switch-btn active" onclick="toggleRomaji()">
           <i class="fa-solid fa-a"></i> 羅馬字: 開
-        </button>
-        <button id="toggle-speed-btn" class="switch-btn" onclick="toggleSingleSpeed()" title="切換單句點播語速（正常 / 0.75x 慢速）">
-          <i class="fa-solid fa-gauge-high"></i> 單句: 正常
         </button>
       </div>
     </div>
@@ -4009,7 +4012,6 @@
     let mastered = JSON.parse(localStorage.getItem('kotoba_mastered')) || [];
     let showFurigana = localStorage.getItem('kotoba_show_furigana') !== 'false';
     let showRomaji = localStorage.getItem('kotoba_show_romaji') !== 'false';
-    let singleSlowMode = localStorage.getItem('kotoba_single_slow') === 'true';
 
     let currentTab = 'home';
     let currentCategory = '全部';
@@ -4070,27 +4072,6 @@
         document.getElementById('toggle-romaji-btn').classList.remove('active');
         document.getElementById('toggle-romaji-btn').innerHTML = '<i class="fa-solid fa-a"></i> 羅馬字: 關';
       }
-      updateSpeedToggleUI();
-    }
-
-    function updateSpeedToggleUI() {
-      const btn = document.getElementById('toggle-speed-btn');
-      if (!btn) return;
-      if (singleSlowMode) {
-        btn.classList.add('slow-active');
-        btn.innerHTML = '🐌 單句: 慢速';
-      } else {
-        btn.classList.remove('slow-active');
-        btn.innerHTML = '<i class="fa-solid fa-gauge-high"></i> 單句: 正常';
-      }
-    }
-
-    function toggleSingleSpeed() {
-      singleSlowMode = !singleSlowMode;
-      localStorage.setItem('kotoba_single_slow', singleSlowMode);
-      updateSpeedToggleUI();
-      if (currentTab === 'explore') renderExploreGrid();
-      if (currentTab === 'favorites') renderFavoritesGrid();
     }
 
     function toggleFurigana() {
@@ -4256,12 +4237,19 @@
       const slowAllLabel = isMulti ? '整段慢速' : '慢速';
 
       const subRowsHtml = subs.map((sub, idx) => `
-        <div class="sub-sentence-row" data-sub-id="${sub.sub_id}" onclick="playSubAudio('${s.id}', ${idx})">
-          <button class="sub-play-btn ${singleSlowMode ? 'is-slow' : ''}"
-                  onclick="event.stopPropagation(); playSubAudio('${s.id}', ${idx})"
-                  title="${singleSlowMode ? '慢速播放此句 (0.75x)' : '播放此句'}">
-            ${singleSlowMode ? '🐌' : '<i class="fa-solid fa-play"></i>'}
-          </button>
+        <div class="sub-sentence-row" data-sub-id="${sub.sub_id}" onclick="playSubAudio('${s.id}', ${idx}, false)">
+          <div class="sub-play-controls">
+            <button class="sub-play-btn normal-btn"
+                    onclick="event.stopPropagation(); playSubAudio('${s.id}', ${idx}, false)"
+                    title="正常語速播放此句">
+              <i class="fa-solid fa-play"></i>
+            </button>
+            <button class="sub-play-btn slow-btn"
+                    onclick="event.stopPropagation(); playSubAudio('${s.id}', ${idx}, true)"
+                    title="慢速播放此句 (0.75x)">
+              🐌
+            </button>
+          </div>
           <div class="sub-sentence-body">
             <div class="japanese-bubble-text">${sub.japanese_ruby}</div>
             <div class="phonetic-bubble-text">${sub.romaji}</div>
@@ -4406,19 +4394,18 @@
       });
     };
 
-    window.playSubAudio = function(id, subIdx) {
+    window.playSubAudio = function(id, subIdx, isSlow = false) {
       const sentence = sentences.find(s => s.id === id);
       if (!sentence) return;
       const subs = sentence.sub_sentences || [];
       const sub = subs[subIdx];
       if (!sub) {
-        playAudio(id, singleSlowMode);
+        playAudio(id, isSlow);
         return;
       }
 
       stopAllAudioAndHighlights();
 
-      const isSlow = singleSlowMode;
       const rows = document.querySelectorAll(`[data-sub-id="${sub.sub_id}"]`);
       const highlightClass = isSlow ? 'sub-playing-slow' : 'sub-playing';
       rows.forEach(r => r.classList.add(highlightClass));
@@ -4749,7 +4736,6 @@
 
       const categoryBar = document.getElementById('category-bar-container');
       const controlsBar = document.getElementById('controls-bar');
-      const speedBtn = document.getElementById('toggle-speed-btn');
 
       if (tabName === 'home') {
         categoryBar.style.display = 'none';
@@ -4758,19 +4744,16 @@
       } else if (tabName === 'explore') {
         categoryBar.style.display = 'block';
         controlsBar.style.display = 'flex';
-        if (speedBtn) speedBtn.style.display = 'inline-flex';
         document.getElementById('current-unit-title').textContent = currentCategory === '全部' ? '全部單元' : currentCategory;
         renderCategoryBar();
         renderExploreGrid();
       } else if (tabName === 'flashcards') {
         categoryBar.style.display = 'none';
         controlsBar.style.display = 'flex';
-        if (speedBtn) speedBtn.style.display = 'none';
         initFlashcards();
       } else if (tabName === 'favorites') {
         categoryBar.style.display = 'none';
         controlsBar.style.display = 'flex';
-        if (speedBtn) speedBtn.style.display = 'inline-flex';
         document.getElementById('current-unit-title').textContent = '我的收藏';
         renderFavoritesGrid();
       }
