@@ -6,7 +6,7 @@ import edge_tts
 async def generate_sentence_audio(item, audio_dir, sem):
     async with sem:
         s_id = item["id"]
-        text = item["japanese_raw"]
+        text = item.get("tts_text") or item["japanese_raw"]
         speaker_role = item.get("speaker_role", "user")
         
         # Speaker A (User/Traveler/Customer): Keita (Male)

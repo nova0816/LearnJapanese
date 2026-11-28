@@ -151,6 +151,7 @@
     "speaker": "A (顧客)",
     "speaker_role": "user",
     "japanese_raw": "すみません、注文の前に少し確認したいのですが。辛いものが苦手なので、この料理のソースを別添えにしていただくことはできますか。",
+    "tts_text": "すみません、注文の前に少し確認したいのですが。からいものが苦手なので、この料理のソースを別添えにしていただくことはできますか。",
     "japanese_ruby": "すみません、<ruby>注文<rt>ちゅうもん</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>に<ruby>少<rt>すこ</rt></ruby>し<ruby>確認<rt>かくにん</rt></ruby>したいのですが。<ruby>辛<rt>から</rt></ruby>いものが<ruby>苦手<rt>にがて</rt></ruby>なので、この<ruby>料理<rt>りょうり</rt></ruby>のソースを<ruby>別添<rt>べつぞ</rt></ruby>えにしていただくことはできますか。",
     "romaji": "Sumimasen, chuumon no mae ni sukoshi kakunin shitai no desu ga. Karai mono ga nigate nano de, kono ryouri no soosu o betsuzoe ni shite itadaku koto wa dekimasu ka.",
     "chinese": "不好意思，點餐前想先確認一下。因為我不敢吃辣，這道菜的醬汁可以幫我另外放嗎？"
