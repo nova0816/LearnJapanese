@@ -4380,7 +4380,7 @@
       };
 
       const fileSuffix = isSlow ? '_slow' : '';
-      const audioPath = `audio/${id}${fileSuffix}.mp3?v=2`;
+      const audioPath = `audio/${id}${fileSuffix}.mp3?v=3`;
 
       currentAudio = new Audio(audioPath);
       currentAudio.onended = clearHighlight;
@@ -4417,7 +4417,7 @@
       };
 
       const fileSuffix = isSlow ? '_slow' : '';
-      const audioPath = `audio/${sub.audio_id}${fileSuffix}.mp3?v=2`;
+      const audioPath = `audio/${sub.audio_id}${fileSuffix}.mp3?v=3`;
 
       const fallbackObj = {
         tts_text: sub.tts_text || sub.japanese_raw,
